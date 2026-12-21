@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>andrewneworld — Roblox Systems Engineer</title>
+  <meta name="description" content="Full-stack Roblox systems engineer for games of any genre.">
+  <meta name="theme-color" content="#0B0E14">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="andrewneworld — Full-Stack Roblox Systems Engineer">
+  <meta property="og:description" content="Combat, boss AI, UI, economies and worlds for Roblox games of any genre. Watch the systems in action.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="andrewneworld — Full-Stack Roblox Systems Engineer">
+  <meta name="twitter:description" content="Combat, boss AI, UI, economies and worlds for Roblox games of any genre. Watch the systems in action.">
+  <script>document.documentElement.classList.add("js")</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="atmos" aria-hidden="true"><span class="orb orb-a"></span><span class="orb orb-b"></span></div>
+  <div class="spotlight" aria-hidden="true"></div>
+
+  <header class="nav-wrap">
+    <nav class="nav" aria-label="Main">
+      <a href="#home" class="brand">Home</a>
+      <div class="nav-links">
+        <span class="pill" aria-hidden="true"></span>
+        <a href="#reel">Reel</a>
+        <a href="#systems">Systems</a>
+        <a href="#rates">Rates</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <button class="btn btn-sm nav-copy" data-copy-discord>Copy Discord</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="home" class="hero wrap">
+      <div class="hero-meta intro" style="--i:0">
+        <span class="status-pill" id="status"></span>
+        <span class="clock" id="clock"></span>
+      </div>
+      <p class="label intro" style="--i:1" data-bind="role"></p>
+      <h1 class="intro" style="--i:2" id="headline"></h1>
+      <p class="pitch intro" style="--i:3" data-bind="pitch"></p>
+      <div class="cta intro" style="--i:4">
+        <a href="#reel" class="btn btn-primary magnetic">Watch 60s Reel <span aria-hidden="true">↓</span></a>
+        <button class="btn btn-discord magnetic" data-copy-discord aria-label="Copy Discord tag">
+          <span data-bind="discord"></span><span class="copy-hint">Copy</span>
+        </button>
+      </div>
+      <ul class="tags intro" style="--i:5" id="skills"></ul>
+    </section>
+
+    <section id="reel" class="wrap section">
+      <header class="section-head reveal"><div><span class="label">01 / Reel</span><h2 data-section="reel"></h2></div></header>
+      <div class="frame reel reveal" id="reel-frame"></div>
+    </section>
+
+    <section id="capabilities" class="wrap section">
+      <header class="section-head reveal"><div><span class="label">02 / Capabilities</span><h2 data-section="capabilities"></h2></div></header>
+      <div class="capabilities" id="capabilities-grid"></div>
+    </section>
+
+    <section id="systems" class="wrap section">
+      <header class="section-head reveal">
+        <div><span class="label">03 / Systems</span><h2 data-section="systems"></h2><p class="section-note" id="showcase-note"></p></div>
+        <div class="filters" id="filters" role="group" aria-label="Filter systems"></div>
+      </header>
+      <div class="bento" id="projects"></div>
+    </section>
+
+    <section id="rates" class="wrap section">
+      <header class="section-head reveal"><div><span class="label">04 / Rates</span><h2 data-section="rates"></h2></div></header>
+      <ul class="tags services reveal" id="services"></ul>
+      <ol class="process" id="process"></ol>
+      <dl class="infobar reveal" id="infobar"></dl>
+      <div class="tos" id="tos"></div>
+    </section>
+  </main>
+
+  <footer id="contact" class="wrap footer">
+    <div class="reveal">
+      <span class="label">05 / Contact</span>
+      <h2 id="cta-headline"></h2>
+      <button class="btn btn-primary magnetic" data-copy-discord>Copy Discord Tag</button>
+      <ul class="links" id="links"></ul>
+    </div>
+    <p class="label muted copyright">&copy; <span id="year"></span> <span data-bind="handle"></span></p>
+  </footer>
+
+  <dialog id="modal" class="modal" aria-label="System breakdown"></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Reel draft goes to YouTube (Unlisted), not GitHub Pages
+showcase_reel_draft.mp4
+
+# Temp files, local tooling, OS junk
+.claude/
+sheets/
+*.tmp
+*.log
+Thumbs.db
+desktop.ini
+.DS_Store
