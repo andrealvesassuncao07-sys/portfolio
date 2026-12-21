@@ -98,6 +98,13 @@ body::before {
   box-shadow: 0 10px 40px rgb(0 0 0 / .35);
 }
 .brand { font: 500 14px var(--mono); white-space: nowrap; }
+.sound-toggle {
+  width: 36px; height: 36px; flex: none; display: grid; place-items: center;
+  font-size: 15px; line-height: 1; border-radius: 999px; cursor: pointer;
+  background: transparent; border: 1px solid var(--glass-border); transition: border-color .2s, box-shadow .2s;
+}
+.sound-toggle:hover { border-color: rgb(0 184 230 / .6); box-shadow: 0 0 18px rgb(0 184 230 / .2); }
+.sound-toggle[aria-pressed="false"] { opacity: .6; }
 .brand::before { content: "["; color: var(--accent); }
 .brand::after { content: "]"; color: var(--accent); }
 .nav-links { position: relative; display: flex; font-size: 14px; }

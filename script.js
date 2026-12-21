@@ -38,8 +38,12 @@ const PORTFOLIO_DATA = {
   // Any clip still missing after that falls back to its placeholder too.
   clipsAdded: true,
 
+  // Card previews play their own audio, louder the closer a card is to the screen centre and the mouse.
+  // 0 = silent cards, 1 = full volume. The navbar 🔊/🔇 button mutes everything.
+  cardVolume: 0.45,
+
   // categories drive the filter tabs (tab order = order of first appearance below).
-  // clip = short muted card preview. fullVideo = long version with audio, loaded only when the card is clicked
+  // clip = short card preview (with audio, see cardVolume). fullVideo = long version with audio, loaded only when the card is clicked
   // (empty = modal plays the preview). fullLength is the badge text, typed by hand so the page never preloads the full file.
   // Card face shows title, hook and pills only. tag, bullets, stack and code appear in the click-to-open modal.
   // featured: true = wide bento card. code: optional Luau shown in the modal ("" hides the tab).
@@ -80,11 +84,11 @@ end`,
     {
       clip: "assets/clips/02-boss-ai.mp4",
       fullVideo: "assets/clips/02-boss-ai_full.mp4",
-      fullLength: "0:45",
-      tag: "Crimson Centipede · BASTION",
+      fullLength: "0:54",
+      tag: "Crimson Centipede · BASTION · Enemy AI",
       title: "Custom Boss Fights & AI",
-      hook: "Two unique bosses with cinematic intros, warning zones and phases players learn to read.",
-      pills: ["2 Unique Bosses", "Telegraphed Attacks", "Custom Movement"],
+      hook: "Two cinematic bosses plus regular enemies that fight back, with attacks players learn to read.",
+      pills: ["2 Unique Bosses", "Enemy NPC AI", "Telegraphed Attacks"],
       categories: ["AI & Math"],
       featured: true,
       bullets: [
@@ -92,6 +96,7 @@ end`,
         "Multi-phase state-machine AI with posture, stagger and attack tokens",
         "Velocity-predicted projectiles that lead moving targets",
         "BASTION mech boss with ground-zone telegraphs before every slam and charge",
+        "Regular enemy NPCs run their own combat AI: they close distance, swing and react to hits",
       ],
       stack: ["Luau", "CFrame Math", "BulkMoveTo", "State Machines"],
       code: `
@@ -112,7 +117,7 @@ end)`,
     {
       clip: "assets/clips/03-cybernetics-vfx.mp4",
       fullVideo: "assets/clips/03-cybernetics-vfx_full.mp4",
-      fullLength: "0:37",
+      fullLength: "0:32",
       tag: "Abilities & VFX",
       title: "VFX & Abilities",
       hook: "Flashy, readable abilities with layered effects that stay smooth on any device.",
@@ -129,7 +134,7 @@ end)`,
     {
       clip: "assets/clips/04-multiplayer-liveops.mp4",
       fullVideo: "assets/clips/04-multiplayer-liveops_full.mp4",
-      fullLength: "0:43",
+      fullLength: "0:45",
       tag: "Hub, Economy & Cybernetics",
       title: "UI, Upgrades, Models & Game Systems",
       hook: "Upgrades you can see on your character, boss loot, shops and minigames that keep players coming back.",
@@ -395,6 +400,7 @@ const openProject = (i) => {
     </div>`;
   const v = $("video", modal);
   if (v) {
+    v.muted = !Sound.on;
     const box = v.parentElement;
     const busy = (on) => () => box.classList.toggle("loading", on);
     ["waiting", "loadstart"].forEach((ev) => v.addEventListener(ev, busy(true)));
@@ -416,6 +422,7 @@ modal.addEventListener("click", (e) => {
   $$(".panel", modal).forEach((panel, n) => (panel.hidden = n !== +tab.dataset.tab));
 });
 modal.addEventListener("close", () => {
+  Sound.close();
   const v = $("video", modal);
   if (v) { v.pause(); v.removeAttribute("src"); v.load(); } // stop audio and cancel the download
   modal.innerHTML = "";
@@ -486,5 +493,108 @@ $$("[data-copy-discord]").forEach((btn) =>
       .catch(() => showToast(`Discord: ${D.discord}`)) // clipboard blocked (e.g. insecure context): still show the tag
   )
 );
+
+// ===== Sound: tiny Web Audio UI synth + proximity-mixed card audio =====
+// Everything stays muted until the first click/tap/key (browser autoplay rules), then follows the 🔊/🔇 toggle.
+const Sound = {
+  on: (() => { try { return localStorage.getItem("sound") !== "off"; } catch { return true; } })(),
+  unlocked: false, // card audio needs only this; ctx is just for the UI blips
+  ctx: null,
+  lastHover: 0,
+  unlock() {
+    if (this.unlocked) return;
+    this.unlocked = true;
+    try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { this.ctx = false; }
+  },
+  // One short filtered blip: freq (Hz) gliding by `glide`x over `dur` s, starting `at` s from now.
+  blip(freq, dur, vol, type = "triangle", glide = 1, at = 0) {
+    const c = this.ctx;
+    if (!c || !this.on) return;
+    if (c.state === "suspended") c.resume();
+    const t = c.currentTime + at, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (glide !== 1) o.frequency.exponentialRampToValueAtTime(freq * glide, t + dur);
+    f.type = "lowpass";
+    f.frequency.value = 4000;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(f).connect(g).connect(c.destination);
+    o.start(t);
+    o.stop(t + dur + 0.02);
+  },
+  hover() {
+    const now = performance.now();
+    if (now - this.lastHover < 80) return; // fast mouse sweeps don't machine-gun ticks
+    this.lastHover = now;
+    this.blip(2600, 0.03, 0.02);
+  },
+  click() {
+    this.blip(900, 0.05, 0.05, "square", 0.6);
+    this.blip(1800, 0.06, 0.03, "triangle", 1, 0.035);
+  },
+  close() { this.blip(1100, 0.08, 0.04, "square", 0.45); },
+};
+
+const soundBtn = $("[data-sound]");
+const paintSound = () => {
+  soundBtn.textContent = Sound.on ? "🔊" : "🔇";
+  soundBtn.setAttribute("aria-pressed", Sound.on);
+  soundBtn.setAttribute("aria-label", Sound.on ? "Mute sound" : "Unmute sound");
+};
+paintSound();
+soundBtn.addEventListener("click", () => {
+  Sound.on = !Sound.on;
+  try { localStorage.setItem("sound", Sound.on ? "on" : "off"); } catch {}
+  paintSound();
+});
+
+// First user gesture unlocks audio (these events grant the browser's user activation).
+const unlock = () => {
+  Sound.unlock();
+  ["pointerdown", "keydown", "touchend"].forEach((ev) => removeEventListener(ev, unlock, true));
+};
+["pointerdown", "keydown", "touchend"].forEach((ev) => addEventListener(ev, unlock, true));
+
+const SOUND_TARGETS = "button, a, summary, .card";
+document.addEventListener("pointerover", (e) => {
+  const el = e.pointerType === "mouse" && e.target.closest(SOUND_TARGETS);
+  if (el && !el.contains(e.relatedTarget)) Sound.hover();
+});
+document.addEventListener("click", (e) => {
+  if (e.target.closest(SOUND_TARGETS) && !e.target.closest("[data-close]")) Sound.click(); // close plays on the dialog's close event
+});
+
+// Proximity mix: each card's score = closeness to viewport centre + mouse closeness.
+// The leading card keeps its level; the others drop to a faint bed so neighbours never talk over it.
+let mouse = null;
+addEventListener("pointermove", (e) => (mouse = e.pointerType === "mouse" ? [e.clientX, e.clientY] : null), { passive: true });
+document.documentElement.addEventListener("pointerleave", () => (mouse = null));
+const levels = videos.map(() => 0);
+const proximity = (r) => {
+  const centre = Math.max(0, 1 - Math.abs(r.top + r.height / 2 - innerHeight / 2) / (innerHeight * 0.6));
+  let near = 0;
+  if (mouse) {
+    const dx = Math.max(r.left - mouse[0], 0, mouse[0] - r.right), dy = Math.max(r.top - mouse[1], 0, mouse[1] - r.bottom);
+    near = Math.max(0, 1 - Math.hypot(dx, dy) / 300);
+  }
+  return Math.min(1, centre * 0.6 + near * 0.6);
+};
+console.assert(proximity({ top: innerHeight / 2 - 50, height: 100, left: 0, right: 100 }) === 0.6 && proximity({ top: -5000, height: 10, left: 0, right: 0 }) === 0, "proximity");
+const mixCards = () => {
+  const live = Sound.on && Sound.unlocked && !modal.open;
+  const scores = videos.map((v, i) => (live && !v.paused && !cards[i].hidden ? proximity(cards[i].getBoundingClientRect()) : 0));
+  const top = Math.max(...scores) || 1;
+  const lead = scores.indexOf(top); // ties (cards side by side, no mouse) go to the first card
+  videos.forEach((v, i) => {
+    const target = D.cardVolume * scores[i] * (scores[i] / top) ** 2 * (i === lead ? 1 : 0.35);
+    levels[i] += (target - levels[i]) * 0.1; // ~0.4 s glide at 60 fps
+    v.volume = Math.min(1, Math.max(0, levels[i]));
+    v.muted = levels[i] < 0.005;
+  });
+  requestAnimationFrame(mixCards);
+};
+if (D.clipsAdded) requestAnimationFrame(mixCards);
 
 document.documentElement.classList.add("ready");

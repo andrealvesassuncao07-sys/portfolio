@@ -1,11 +1,13 @@
-Drop your showcase clips here (short, muted loops; H.264 .mp4, ~5-10 s, under ~5 MB each):
+Card clips (H.264 .mp4, 1280px, AAC audio, faststart):
 
-01-combat-framework.mp4       Real-Time Netcode & State Machines (flagship action footage)
-02-boss-ai.mp4                Procedural Math & Multi-Phase AI (boss)
-03-cybernetics-vfx.mp4        Data-Driven Customization & Client VFX (customization / skills)
-04-multiplayer-liveops.mp4    Economies, UI, Minigames & Live-Ops (crate spin, map, lockpick/gym minigame)
-05-architecture-pipeline.mp4  Production Pipeline & Code Architecture (Rojo / VS Code, map optimization)
+  NN-name.mp4       short looping card preview WITH audio (mixed by scroll/mouse proximity), under 3 MB
+  NN-name_full.mp4  extended modal clip with audio, loaded only when the card is clicked, under 15 MB
 
-Names must match exactly. After adding them, set clipsAdded: true in PORTFOLIO_DATA (script.js).
-To use different names, edit each project's "clip" in PORTFOLIO_DATA (script.js).
+01-combat-framework   Combat & Stealth Systems
+02-boss-ai            Custom Boss Fights & AI (both bosses + enemy NPC AI)
+03-cybernetics-vfx    VFX & Abilities
+04-multiplayer-liveops UI, Upgrades, Models & Game Systems
+05-architecture-pipeline Worlds, Interiors & Lighting (ambient pad mixed in)
+
+File names are set per project in PORTFOLIO_DATA (script.js): clip, fullVideo, fullLength (badge text).
 Any clip that is missing shows a "CLIP PENDING" placeholder.
