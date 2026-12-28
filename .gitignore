@@ -9,3 +9,9 @@ sheets/
 Thumbs.db
 desktop.ini
 .DS_Store
+showcase_reel_final.mp4
+
+# Editing masters and drafts: only web-sized files in assets/clips/ belong in the repo
+*.mov
+*_draft.mp4
+*_master.mp4

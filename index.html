@@ -6,10 +6,18 @@
   <title>andrewneworld — Roblox Systems Engineer</title>
   <meta name="description" content="Full-stack Roblox systems engineer for games of any genre.">
   <meta name="theme-color" content="#0B0E14">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0E14'/%3E%3Cpath d='M12 8H8v16h4M20 8h4v16h-4' fill='none' stroke='%2300B8E6' stroke-width='3'/%3E%3C/svg%3E">
+  <!-- Link previews (Discord, X). These need full URLs: change them if the site moves to another address. -->
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://andrealvesassuncao07-sys.github.io/portfolio/">
+  <meta property="og:image" content="https://andrealvesassuncao07-sys.github.io/portfolio/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Neon city district from CyberFight, built by andrewneworld">
   <meta property="og:title" content="andrewneworld — Full-Stack Roblox Systems Engineer">
   <meta property="og:description" content="Combat, boss AI, UI, economies and worlds for Roblox games of any genre. Watch the systems in action.">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="andrewneworld — Full-Stack Roblox Systems Engineer">
   <meta name="twitter:description" content="Combat, boss AI, UI, economies and worlds for Roblox games of any genre. Watch the systems in action.">
   <script>document.documentElement.classList.add("js")</script>
@@ -48,7 +56,7 @@
       <h1 class="intro" style="--i:2" id="headline"></h1>
       <p class="pitch intro" style="--i:3" data-bind="pitch"></p>
       <div class="cta intro" style="--i:4">
-        <a href="#reel" class="btn btn-primary magnetic">Watch 60s Reel <span aria-hidden="true">↓</span></a>
+        <a href="#reel" class="btn btn-primary magnetic"><span id="reel-cta"></span> <span aria-hidden="true">↓</span></a>
         <button class="btn btn-discord magnetic" data-copy-discord aria-label="Copy Discord tag">
           <span data-bind="discord"></span><span class="copy-hint">Copy</span>
         </button>
@@ -57,8 +65,22 @@
     </section>
 
     <section id="reel" class="wrap section">
-      <header class="section-head reveal"><div><span class="label">01 / Reel</span><h2 data-section="reel"></h2></div></header>
-      <div class="frame reel reveal" id="reel-frame"></div>
+      <div class="reel-grid">
+        <header class="reel-head reveal">
+          <span class="label">01 / Reel</span>
+          <h2 data-section="reel"></h2>
+          <p class="reel-text" id="reel-text"></p>
+        </header>
+        <div class="reel-stage reveal" id="reel-stage"><div class="frame reel" id="reel-frame"></div></div>
+        <div class="reel-info reveal">
+          <dl class="reel-stats" id="reel-stats"></dl>
+          <ol class="reel-chapters" id="reel-chapters" aria-label="Jump to a part of the reel"></ol>
+          <div class="reel-cta">
+            <a href="#systems" class="btn btn-primary">See the systems</a>
+            <button class="btn" data-copy-discord>Copy Discord</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="capabilities" class="wrap section">

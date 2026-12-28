@@ -174,8 +174,58 @@ body::before {
 .frame::before { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: var(--radius); }
 .frame::after { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: var(--radius); }
 
-.reel { aspect-ratio: 16 / 9; overflow: hidden; }
-.reel iframe { width: 100%; height: 100%; border: 0; display: block; }
+/* ---------- Reel: vertical player beside its highlights ---------- */
+#reel { scroll-margin-top: -52px; } /* the tall player lands fully in view when jumped to */
+.reel-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: clamp(48px, 8vw, 120px); row-gap: 32px;
+  grid-template-areas: "head stage" "info stage"; padding-right: clamp(0px, 5vw, 72px);
+}
+.reel-head { grid-area: head; align-self: end; }
+.reel-head h2 { font-size: clamp(34px, 5vw, 64px); font-weight: 700; letter-spacing: -.04em; line-height: 1.02; margin: 14px 0 18px; }
+.reel-text { max-width: 44ch; font-size: 17px; color: var(--muted); }
+.reel-info { grid-area: info; align-self: start; max-width: 520px; }
+.reel-stage { grid-area: stage; position: relative; width: min(400px, calc(80svh * 9 / 16)); }
+/* Soft glow in the reel's own colours */
+.reel-stage::before {
+  content: ""; position: absolute; inset: 4% -14%; z-index: -1; pointer-events: none;
+  background: var(--poster, none) center / cover; filter: blur(70px) saturate(150%); opacity: .4;
+}
+.reel { aspect-ratio: 9 / 16; border-radius: 18px; background: #07090D; box-shadow: 0 30px 90px rgb(0 0 0 / .5); }
+.reel::before { border-top-left-radius: 18px; }
+.reel::after { border-bottom-right-radius: 18px; }
+.reel::before, .reel::after { width: 28px; height: 28px; opacity: .9; }
+.reel iframe, .reel video { width: 100%; height: 100%; border: 0; border-radius: 17px; display: block; object-fit: cover; }
+.reel .placeholder { border-radius: 17px; }
+.reel-play {
+  position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 16px;
+  padding: 28px; border: 0; border-radius: 17px; cursor: pointer; color: var(--text);
+  background: linear-gradient(transparent 55%, rgb(7 9 13 / .82));
+}
+.reel.started .reel-play { display: none; }
+.reel-play-icon {
+  position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; display: grid; place-items: center; border-radius: 50%;
+  color: #031018; background: var(--accent); box-shadow: 0 0 0 8px rgb(0 184 230 / .16), 0 12px 44px rgb(0 0 0 / .45);
+  transition: transform .35s var(--ease), box-shadow .3s;
+}
+.reel-play-icon svg { width: 34px; height: 34px; fill: currentColor; margin-left: 3px; }
+.reel-play:hover .reel-play-icon { transform: scale(1.07); box-shadow: 0 0 0 12px rgb(0 184 230 / .16), 0 12px 44px rgb(0 0 0 / .45); }
+.reel-play-meta { font: 500 12px/1 var(--mono); letter-spacing: .06em; }
+
+.reel-stats { display: flex; gap: 36px; padding-bottom: 26px; border-bottom: 1px solid var(--border); }
+.reel-stats div { display: flex; flex-direction: column; gap: 6px; }
+.reel-stats dd { font-size: 34px; font-weight: 700; letter-spacing: -.04em; line-height: 1; }
+.reel-stats dt { font-size: 13px; color: var(--muted); }
+.reel-chapters { list-style: none; margin: 14px 0 26px; }
+.reel-chapters button {
+  display: flex; align-items: center; gap: 18px; width: 100%; padding: 11px 12px; margin-inline: -12px; box-sizing: content-box;
+  font: 500 15px/1.3 Inter, sans-serif; text-align: left; color: var(--text); background: none; border: 0; border-radius: 8px; cursor: pointer;
+  transition: background .2s, color .2s;
+}
+.reel-chapters time { font: 400 13px/1 var(--mono); color: var(--muted); min-width: 4ch; }
+.reel-chapters button:hover { background: rgb(255 255 255 / .04); }
+.reel-chapters [aria-current] { color: var(--accent); background: rgb(0 184 230 / .08); }
+.reel-chapters [aria-current] time { color: inherit; }
+.reel-cta { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .placeholder {
   position: absolute; inset: 0; overflow: hidden;
@@ -251,8 +301,9 @@ body::before {
 }
 .card:hover .glow, .card:hover .sheen { opacity: 1; }
 
-.media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; background: #07090D; border-bottom: 1px solid var(--border); }
-.media video { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+/* Slightly wider than 16:9 and anchored to the bottom: trims Roblox's own menu icons off the top of the previews */
+.media { position: relative; aspect-ratio: 1.94; overflow: hidden; border-radius: var(--radius) var(--radius) 0 0; background: #07090D; border-bottom: 1px solid var(--border); }
+.media video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; display: block; transition: transform .8s var(--ease); }
 .card:hover .media video { transform: scale(1.04); }
 .media .placeholder { display: none; }
 .media.missing video { display: none; }
@@ -277,7 +328,7 @@ body::before {
 .bullets li { position: relative; padding-left: 18px; }
 .bullets li::before { content: ""; position: absolute; left: 0; top: .72em; width: 8px; height: 1px; background: var(--accent); }
 .more { margin-top: auto; padding-top: 18px; font: 500 12px var(--mono); color: var(--muted); transition: color .2s; }
-.more::after { content: " →"; display: inline-block; transition: transform .3s var(--ease); }
+.more::after { content: "\00a0→"; display: inline-block; transition: transform .3s var(--ease); }
 .card:hover .more { color: var(--accent); }
 .card:hover .more::after { transform: translateX(4px); }
 
@@ -334,7 +385,7 @@ body::before {
 
 /* ---------- Modal ---------- */
 .modal {
-  width: min(1120px, 94vw); max-height: 94vh; margin: auto; padding: 0;
+  width: min(1120px, 94vw, 68vh * 16 / 9); max-height: 94vh; /* follows the video height, so no black side bars */ margin: auto; padding: 0;
   color: var(--text);
   background: rgb(14 18 26 / .82);
   backdrop-filter: blur(20px) saturate(140%);
@@ -407,16 +458,24 @@ body::before {
   .card, .bento.filtered .card { grid-column: span 1; }
   .card.featured, .bento:not(.filtered) .card:last-child { grid-column: span 2; }
   .process { grid-template-columns: 1fr; }
+  .reel-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "stage" "info"; padding-right: 0; }
+  .reel-stage { width: min(100%, 420px); margin-inline: auto; }
+  .reel-info { width: 100%; max-width: 520px; margin-inline: auto; }
   .capabilities { grid-template-columns: repeat(2, 1fr); }
   .step-num::after { display: none; }
 }
 @media (max-width: 640px) {
+  .modal { width: 94vw; }
   .brand, .nav-copy { display: none; }
   .nav { padding: 5px; gap: 0; }
   .nav-links a { padding: 8px 12px; font-size: 13px; }
   .filters { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .filters button { padding: 9px 12px; white-space: nowrap; }
   .hero { padding: 120px 0 64px; }
+  .reel-stage::before { inset-inline: -5%; } /* stay inside the page margin: no sideways scroll */
+  .reel-stats { justify-content: space-between; gap: 16px; }
+  .reel-stats dd { font-size: 28px; }
+  .reel-cta .btn { flex: 1; white-space: nowrap; }
   .section { padding: 64px 0; }
   .bento, .capabilities { grid-template-columns: 1fr; }
   .card, .card.featured, .bento:not(.filtered) .card:last-child { grid-column: auto; }

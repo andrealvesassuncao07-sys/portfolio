@@ -31,8 +31,28 @@ const PORTFOLIO_DATA = {
   available: true, // true = pulsing "Available for commissions", false = "Currently booked"
   clock: { label: "Porto / WET", timeZone: "Europe/Lisbon" }, // IANA time zone name
 
-  // Any YouTube link (watch, youtu.be, embed, shorts). Leave "" to show the placeholder.
+  // Showcase reel (vertical 9:16). Plays the local file until reelUrl is filled in.
+  // To host it on YouTube instead: paste any link (watch, youtu.be, embed, shorts) into reelUrl. Nothing else to change.
   reelUrl: "",
+  reel: {
+    video: "assets/clips/reel_web.mp4", // "" (with no reelUrl) shows the placeholder
+    poster: "assets/clips/reel_poster.jpg",
+    length: "1:33", // typed by hand; also used in the hero button
+    text: "Worlds, combat, UI and boss fights from my flagship project, in one vertical cut.",
+    stats: [
+      { value: "5", label: "Distinct zones" },
+      { value: "2", label: "Custom bosses" },
+      { value: "26+", label: "Cybernetic items" },
+    ],
+    // Click-to-jump list. at = seconds into the reel.
+    chapters: [
+      { at: 8.5, label: "Worlds & Lighting" },
+      { at: 16, label: "Systems & UI" },
+      { at: 23.3, label: "Combat & Stealth" },
+      { at: 35.5, label: "Boss AI & VFX" },
+      { at: 52.8, label: "Highlights" },
+    ],
+  },
 
   // Set true once your .mp4s are in assets/clips/. While false, no clip is requested (no 404s), all show placeholders.
   // Any clip still missing after that falls back to its placeholder too.
@@ -43,13 +63,15 @@ const PORTFOLIO_DATA = {
   cardVolume: 0.45,
 
   // categories drive the filter tabs (tab order = order of first appearance below).
-  // clip = short card preview (with audio, see cardVolume). fullVideo = long version with audio, loaded only when the card is clicked
+  // poster = still shown until the clip loads (also behind the full video).
+  // clip = short card preview (audio optional, see cardVolume). fullVideo = long version with audio, loaded only when the card is clicked
   // (empty = modal plays the preview). fullLength is the badge text, typed by hand so the page never preloads the full file.
   // Card face shows title, hook and pills only. tag, bullets, stack and code appear in the click-to-open modal.
   // featured: true = wide bento card. code: optional Luau shown in the modal ("" hides the tab).
   projects: [
     {
       clip: "assets/clips/01-combat-framework.mp4",
+      poster: "assets/clips/01-combat-framework_poster.jpg",
       fullVideo: "assets/clips/01-combat-framework_full.mp4",
       fullLength: "0:40",
       tag: "Flagship · CyberFight / AniVerse",
@@ -83,6 +105,7 @@ end`,
     },
     {
       clip: "assets/clips/02-boss-ai.mp4",
+      poster: "assets/clips/02-boss-ai_poster.jpg",
       fullVideo: "assets/clips/02-boss-ai_full.mp4",
       fullLength: "0:54",
       tag: "Crimson Centipede · BASTION · Enemy AI",
@@ -116,6 +139,7 @@ end)`,
     },
     {
       clip: "assets/clips/03-cybernetics-vfx.mp4",
+      poster: "assets/clips/03-cybernetics-vfx_poster.jpg",
       fullVideo: "assets/clips/03-cybernetics-vfx_full.mp4",
       fullLength: "0:32",
       tag: "Abilities & VFX",
@@ -133,6 +157,7 @@ end)`,
     },
     {
       clip: "assets/clips/04-multiplayer-liveops.mp4",
+      poster: "assets/clips/04-multiplayer-liveops_poster.jpg",
       fullVideo: "assets/clips/04-multiplayer-liveops_full.mp4",
       fullLength: "0:45",
       tag: "Hub, Economy & Cybernetics",
@@ -166,8 +191,9 @@ end`,
     },
     {
       clip: "assets/clips/05-architecture-pipeline.mp4",
+      poster: "assets/clips/05-architecture-pipeline_poster.jpg",
       fullVideo: "assets/clips/05-architecture-pipeline_full.mp4",
-      fullLength: "0:44",
+      fullLength: "0:46",
       tag: "Worlds & Lighting",
       title: "Worlds, Interiors & Lighting",
       hook: "Distinct districts and lit interiors, each with its own mood, built to run smoothly.",
@@ -273,13 +299,67 @@ const tick = () => ($("#clock").textContent = `${D.clock.label} • ${timeFmt.fo
 tick();
 setInterval(tick, 10_000);
 
-// Reel
+// Reel: YouTube embed if reelUrl is set, otherwise the local 9:16 file (nothing but the poster loads until play)
+const R = D.reel;
 const ytId = (D.reelUrl.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/) || [])[1];
 const placeholder = (title, sub) => `<div class="placeholder"><span class="scan"></span><strong>${title}</strong>${esc(sub)}</div>`;
-$("#reel-frame").innerHTML = ytId
-  ? `<iframe src="https://www.youtube-nocookie.com/embed/${ytId}?rel=0" title="Showcase reel" loading="lazy"
-       allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`
-  : placeholder("REEL COMING SOON", "set reelUrl in PORTFOLIO_DATA");
+const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const reelFrame = $("#reel-frame");
+const ytEmbed = (at) => `<iframe src="https://www.youtube-nocookie.com/embed/${ytId}?rel=0${at === undefined ? "" : `&autoplay=1&start=${Math.floor(at)}`}" title="Showcase reel" loading="lazy"
+  allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+const reelPlaceholder = () => (reelFrame.innerHTML = placeholder("REEL COMING SOON", "set reel.video or reelUrl in PORTFOLIO_DATA"));
+$("#reel-cta").textContent = `Watch ${R.length} Reel`;
+$("#reel-text").textContent = R.text;
+$("#reel-stats").innerHTML = R.stats.map((s) => `<div><dd>${esc(s.value)}</dd><dt>${esc(s.label)}</dt></div>`).join("");
+$("#reel-chapters").innerHTML = R.chapters.map((c) =>
+  `<li><button type="button" data-at="${+c.at}"><time>${clock(c.at)}</time>${esc(c.label)}</button></li>`).join("");
+if (R.poster) $("#reel-stage").style.setProperty("--poster", `url("${R.poster}")`);
+
+let reelVideo = null;
+let playReel = (at) => ytId && (reelFrame.innerHTML = ytEmbed(at));
+if (ytId) reelFrame.innerHTML = ytEmbed();
+else if (!R.video) reelPlaceholder();
+else {
+  reelFrame.innerHTML = `
+    <video src="${esc(R.video)}" poster="${esc(R.poster)}" preload="none" playsinline></video>
+    <button class="reel-play" type="button" aria-label="Play showcase reel, ${esc(R.length)}">
+      <span class="reel-play-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+      <span class="reel-play-meta">Play reel · ${esc(R.length)}</span>
+    </button>`;
+  reelVideo = $("video", reelFrame);
+  const chapterBtns = $$("#reel-chapters button");
+  playReel = (at) => {
+    if (!reelVideo) return;
+    const seek = () => at !== undefined && (reelVideo.currentTime = at);
+    if (!reelVideo.controls) reelVideo.muted = !Sound.on; // first play follows the navbar toggle, then the player's own controls
+    reelVideo.controls = true;
+    reelFrame.classList.add("started");
+    reelVideo.readyState ? seek() : reelVideo.addEventListener("loadedmetadata", seek, { once: true });
+    reelVideo.play().catch(() => {});
+  };
+  $(".reel-play", reelFrame).addEventListener("click", () => { playReel(); reelVideo.focus(); });
+  reelVideo.addEventListener("timeupdate", () => {
+    const now = R.chapters.findLastIndex((c) => reelVideo.currentTime >= c.at - 0.05);
+    chapterBtns.forEach((b, i) => b.toggleAttribute("aria-current", i === now));
+  });
+  // Finished: back to the poster and play button instead of a black last frame.
+  reelVideo.addEventListener("ended", () => {
+    if (document.fullscreenElement) document.exitFullscreen();
+    reelVideo.controls = false;
+    reelVideo.load();
+    reelFrame.classList.remove("started");
+    chapterBtns.forEach((b) => b.removeAttribute("aria-current"));
+  });
+  reelVideo.addEventListener("error", () => { reelVideo = null; reelPlaceholder(); });
+  // Scrolled well away: pause, so it never plays over the card previews.
+  new IntersectionObserver(([e]) => !e.isIntersecting && document.pictureInPictureElement !== reelVideo && reelVideo?.pause()).observe(reelFrame);
+}
+$("#reel-chapters").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-at]");
+  if (!b) return;
+  playReel(+b.dataset.at);
+  if (innerWidth <= 920) reelFrame.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+});
 
 // Bento cards
 const clipName = (p) => p.clip.split("/").pop();
@@ -288,7 +368,7 @@ $("#projects").innerHTML = D.projects.map((p, i) => `
            data-cats="${esc(p.categories.join("|"))}" tabindex="0" role="button" aria-label="View ${esc(p.title)} details">
     <span class="glow"></span><span class="sheen"></span>
     <div class="media${D.clipsAdded ? "" : " missing"}">
-      <video ${D.clipsAdded ? `src="${esc(p.clip)}"` : ""} muted loop playsinline preload="metadata"></video>
+      <video ${D.clipsAdded ? `src="${esc(p.clip)}"` : ""} poster="${esc(p.poster || "")}" muted loop playsinline preload="none"></video>
       ${placeholder("CLIP PENDING", clipName(p))}
       <span class="badge">${p.fullVideo && p.fullLength ? `Full clip: ${esc(p.fullLength)}` : "Preview"}</span>
     </div>
@@ -385,7 +465,7 @@ const openProject = (i) => {
   modal.innerHTML = `
     <button class="modal-close" data-close aria-label="Close">&times;</button>
     <div class="modal-media loading">${hasClip
-      ? `<video src="${esc(p.fullVideo || p.clip)}" controls autoplay playsinline></video>`
+      ? `<video src="${esc(p.fullVideo || p.clip)}" poster="${esc(p.poster || "")}" controls autoplay playsinline></video>`
       : placeholder("CLIP PENDING", clipName(p))}</div>
     <div class="modal-body">
       <p class="label">${esc(p.tag)}</p>
@@ -406,6 +486,7 @@ const openProject = (i) => {
     ["waiting", "loadstart"].forEach((ev) => v.addEventListener(ev, busy(true)));
     ["playing", "canplay", "pause", "error"].forEach((ev) => v.addEventListener(ev, busy(false)));
   } else $(".modal-media", modal).classList.remove("loading");
+  reelVideo?.pause();
   modal.showModal();
   modal.scrollTop = 0;
 };
@@ -458,7 +539,7 @@ const sectionIO = new IntersectionObserver((entries) => entries.forEach((e) => {
   navLinks.forEach((a) => a.classList.toggle("active", a === active));
   movePill(navPill, active);
 }), { rootMargin: "-45% 0px -50% 0px" });
-["home", "reel", "systems", "rates", "contact"].forEach((id) => sectionIO.observe(document.getElementById(id)));
+["home", "reel", "capabilities", "systems", "rates", "contact"].forEach((id) => sectionIO.observe(document.getElementById(id)));
 
 // Re-measure pills once fonts swap in or the layout resizes.
 const refreshPills = () => {
@@ -583,7 +664,7 @@ const proximity = (r) => {
 };
 console.assert(proximity({ top: innerHeight / 2 - 50, height: 100, left: 0, right: 100 }) === 0.6 && proximity({ top: -5000, height: 10, left: 0, right: 0 }) === 0, "proximity");
 const mixCards = () => {
-  const live = Sound.on && Sound.unlocked && !modal.open;
+  const live = Sound.on && Sound.unlocked && !modal.open && (!reelVideo || reelVideo.paused);
   const scores = videos.map((v, i) => (live && !v.paused && !cards[i].hidden ? proximity(cards[i].getBoundingClientRect()) : 0));
   const top = Math.max(...scores) || 1;
   const lead = scores.indexOf(top); // ties (cards side by side, no mouse) go to the first card
